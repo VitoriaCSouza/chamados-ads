@@ -4,9 +4,8 @@
 
 ## Objetivo
 
-Criar a estrutura inicial de uma API de chamados de suporte com Flask. Nesta
-etapa, a API disponibiliza apenas uma rota inicial de confirmação; não inclui
-cadastro de chamados nem banco de dados.
+API Flask para cadastrar, listar e consultar chamados. Os dados ficam em
+memória e são perdidos quando o servidor reinicia.
 
 ## Instalação
 
@@ -25,19 +24,41 @@ Na raiz do projeto, inicie a aplicação:
 uv run flask --app app run --host=0.0.0.0 --port=5000
 ```
 
-## Rota inicial
+## Endpoints
 
-Acesse `http://localhost:5000/` pelo navegador ou envie uma requisição:
+- `GET /` — confirma que a API está em funcionamento.
+- `POST /chamados` — cadastra um chamado e retorna o registro criado com
+  status HTTP `201`.
+- `GET /chamados` — lista todos os chamados (retorna `[]` quando não houver).
+- `GET /chamados/<id>` — consulta um chamado pelo identificador; retorna HTTP
+  `404` com `{"mensagem": "Chamado não encontrado"}` quando não existir.
+
+```bash
+curl -i -X POST http://localhost:5000/chamados \
+  -H "Content-Type: application/json" \
+  -d '{
+    "titulo": "Impressora sem conexão",
+    "descricao": "A impressora do laboratório não aparece na rede.",
+    "solicitante": "Ana",
+    "prioridade": "media"
+  }'
+```
+
+O registro retornado contém os campos enviados, além do `id` e do status
+inicial `"aberto"`. Use o ID retornado para consultar esse chamado:
+
+```bash
+curl -i http://localhost:5000/chamados/1
+```
+
+Para listar os chamados:
+
+```bash
+curl -i http://localhost:5000/chamados
+```
+
+Para acessar a rota inicial:
 
 ```bash
 curl -i http://localhost:5000/
-```
-
-A rota `GET /` deve responder com status `200`, `Content-Type:
-application/json` e o seguinte corpo:
-
-```json
-{
-  "mensagem": "API de chamados em funcionamento"
-}
 ```
